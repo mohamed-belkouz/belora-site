@@ -22,4 +22,16 @@ html{scroll-behavior:smooth}
 .belora-card:hover{transform:translateY(-3px);border-color:rgba(212,175,55,.55);box-shadow:0 18px 38px -14px rgba(212,175,55,.45),0 0 22px -6px rgba(212,175,55,.35)}
 .belora-card-light{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s ease;z-index:1;background:radial-gradient(260px circle at var(--gx) var(--gy),rgba(255,220,130,.22),transparent 65%)}
 .belora-card:hover .belora-card-light{opacity:1}
-@media (prefers-reduced-motion:reduce){.belora-hero-img{animation:none}.belora-hero-frame{transform:none}}
+
+/* BELORA hero TRUE layered 3D */
+@keyframes belora-float{0%,100%{margin-top:0}50%{margin-top:-10px}}
+@keyframes belora-float2{0%,100%{margin-top:0}50%{margin-top:8px}}
+.belora-hero{--gx:50%;--gy:50%;--rx:0deg;--ry:0deg;--mx:0;--my:0;perspective:1000px}
+.belora-hero-stage{transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out;will-change:transform}
+.belora-hero-back{transform:translateZ(-70px) translate(calc(var(--mx)*-18px),calc(var(--my)*-14px));transition:transform .25s ease-out;box-shadow:0 40px 70px -30px rgba(59,36,22,.45)}
+.belora-hero-frame{transform:translateZ(0);box-shadow:0 35px 65px -20px rgba(59,36,22,.5),0 0 0 1px rgba(212,175,55,.35);transition:box-shadow .35s ease}
+.belora-hero:hover .belora-hero-frame{box-shadow:0 45px 80px -18px rgba(59,36,22,.55),0 0 0 1px rgba(212,175,55,.55),0 0 38px -6px rgba(212,175,55,.45)}
+.belora-hero-card{transform:translateZ(85px) translate(calc(var(--mx)*22px),calc(var(--my)*16px));transition:transform .25s ease-out;animation:belora-float 5s ease-in-out infinite}
+.belora-hero-badge{transform:translateZ(115px) translate(calc(var(--mx)*30px),calc(var(--my)*20px));transition:transform .25s ease-out;animation:belora-float2 6s ease-in-out infinite}
+.belora-hero-chip{transform:translateZ(65px) translate(calc(var(--mx)*16px),calc(var(--my)*12px));transition:transform .25s ease-out;animation:belora-float 7s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.belora-hero-img,.belora-hero-card,.belora-hero-badge,.belora-hero-chip{animation:none}.belora-hero-stage{transform:none}}

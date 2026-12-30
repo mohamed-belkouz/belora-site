@@ -3,8 +3,8 @@ import Link from "next/link"; import {useState} from "react";
 import {Lotus} from "./Header"; import {useI18n} from "./I18nContext"; import {getSupabase} from "@/lib/supabase";
 
 // Coordonnées BELORA (modifiables ici)
-export const BELORA_PHONE_DISPLAY="+212 6 66 98 19 72";
-export const BELORA_WHATSAPP="https://wa.me/212666981972";
+export const BELORA_PHONE_DISPLAY="0766981972";
+export const BELORA_WHATSAPP="https://wa.me/212766981972";
 export const BELORA_CITY="Nador – Maroc";
 
 const socials=[

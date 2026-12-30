@@ -16,9 +16,17 @@ export default function HomeSections({featured}:{featured:Product[]}){
     </div>
     <p className="mt-7 text-sm text-[#7a5a1e]">{t.from} <b>59,00 MAD</b> • {t.cod}</p>
    </div>
-   <div className="belora-hero relative mx-auto w-full max-w-[480px]" onMouseMove={(e)=>{const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;e.currentTarget.style.setProperty("--gx",`${x*100}%`);e.currentTarget.style.setProperty("--gy",`${y*100}%`);e.currentTarget.style.setProperty("--ry",`${(x-.5)*5}deg`);e.currentTarget.style.setProperty("--rx",`${(.5-y)*5}deg`);}} onMouseLeave={(e)=>{e.currentTarget.style.setProperty("--rx","0deg");e.currentTarget.style.setProperty("--ry","0deg");}}>
-     <div className="absolute -inset-3 rounded-[2.2rem] bg-white/50 border border-[#e8dcc4]"/>
-     <div className="belora-hero-frame relative rounded-[2rem] overflow-hidden aspect-[520/620]"><img src="/images/hero.jpg" alt="BELORA — cosmétiques naturels du Maroc" className="belora-hero-img absolute inset-0 w-full h-full object-cover"/><div className="belora-hero-light"/><div className="belora-hero-shine"/></div>
+   <div className="belora-hero relative mx-auto w-full max-w-[480px]" onMouseMove={(e)=>{const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;const s=e.currentTarget.style;s.setProperty("--gx",`${x*100}%`);s.setProperty("--gy",`${y*100}%`);s.setProperty("--mx",`${x-.5}`);s.setProperty("--my",`${y-.5}`);s.setProperty("--ry",`${(x-.5)*16}deg`);s.setProperty("--rx",`${(.5-y)*13}deg`);}} onMouseLeave={(e)=>{const s=e.currentTarget.style;s.setProperty("--rx","0deg");s.setProperty("--ry","0deg");s.setProperty("--mx","0");s.setProperty("--my","0");}}>
+     <div className="belora-hero-stage relative">
+       <div className="belora-hero-back absolute -inset-4 rounded-[2.4rem] bg-gradient-to-br from-[#e9cf9a] via-white/60 to-[#d4af37]/50 border border-[#e8dcc4]"/>
+       <div className="belora-hero-frame relative rounded-[2rem] overflow-hidden aspect-[520/620]"><img src="/images/hero.jpg" alt="BELORA — cosmétiques naturels du Maroc" className="belora-hero-img absolute inset-0 w-full h-full object-cover"/><div className="belora-hero-light"/><div className="belora-hero-shine"/></div>
+       <div className="belora-hero-card absolute -left-4 sm:-left-10 bottom-10 flex items-center gap-3 rounded-2xl bg-white/95 backdrop-blur px-3 py-2.5 shadow-2xl shadow-[#3b2416]/30 border border-[#e8dcc4]">
+         <img src="/images/products/huile-argan-pure.jpg" alt="" className="w-11 h-11 rounded-xl object-cover"/>
+         <span className="leading-tight"><span className="block font-serif text-sm text-[#3b2416]">Huile d&apos;Argan Pure</span><span className="block text-xs font-bold text-[#b8862b]">dès 59,00 MAD</span></span>
+       </div>
+       <div className="belora-hero-badge absolute -right-2 sm:-right-6 top-8 rounded-full bg-[#3b2416] text-[#f5e6c8] text-[11px] font-semibold tracking-[.18em] px-4 py-2 shadow-xl shadow-[#3b2416]/40"><span className="text-[#d4af37]">✦</span> 100% NATUREL</div>
+       <div className="belora-hero-chip absolute right-4 -bottom-4 rounded-full bg-[#b8862b] text-white text-xs font-bold px-4 py-2 shadow-xl shadow-[#b8862b]/50">Paiement à la livraison</div>
+     </div>
    </div>
   </div>
  </section>

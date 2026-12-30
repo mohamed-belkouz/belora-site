@@ -28,14 +28,14 @@ export default function Header(){
    </Link>
    <nav className="hidden lg:flex gap-9 text-[15px] text-[#5a3d24]">{nav.map(([href,label])=><Link key={href} href={href} className="hover:text-[#b8862b] transition">{label}</Link>)}</nav>
    <div className="flex items-center gap-0.5 sm:gap-1.5">
-     <div className="hidden md:block mr-1">{pill}</div>
+     <a href="https://wa.me/212766981972" target="_blank" rel="noreferrer" dir="ltr" className="hidden xl:inline-flex items-center gap-1.5 mr-1 rounded-full border border-[#d4af37]/60 bg-white/70 px-3.5 py-1.5 text-[13px] font-bold tracking-wide text-[#7a5a1e] hover:bg-[#b8862b] hover:text-white transition">☎ 0766981972</a><div className="hidden md:block mr-1">{pill}</div>
      <button onClick={()=>setOpen(true)} className="p-2.5 rounded-full text-[#3b2416] hover:bg-[#f3e2c7] transition" aria-label={t.search}><Icon d={paths.search}/></button>
      <Link href="/produits?fav=1" className="relative p-2.5 rounded-full text-[#3b2416] hover:bg-[#f3e2c7] transition" aria-label={t.wishlist}><Icon d={paths.heart}/>{ids.length>0&&<span className="absolute top-0 right-0 bg-[#b8862b] text-white text-[10px] w-5 h-5 rounded-full grid place-items-center">{ids.length}</span>}</Link>
      <Link href="/compte" className="relative p-2.5 rounded-full text-[#3b2416] hover:bg-[#f3e2c7] transition" aria-label={user?displayName(user):t.account} title={user?displayName(user):t.account}><Icon d={paths.user}/>{user&&<span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#b8862b]"/>}</Link>
      <Link href="/panier" className="relative p-2.5 rounded-full text-[#3b2416] hover:bg-[#f3e2c7] transition" aria-label={t.cart}><Icon d={paths.bag}/>{count>0&&<span className="absolute top-0 right-0 bg-[#3b2416] text-[#f5e6c8] text-[10px] w-5 h-5 rounded-full grid place-items-center">{count}</span>}</Link>
    </div>
   </div>
-  {menu&&<nav className="lg:hidden border-t border-[#ead9bd] bg-[#fffaf2] px-6 py-4 flex flex-col gap-3 text-[#5a3d24]">{nav.map(([href,label])=><Link key={href} href={href} onClick={()=>setMenu(false)}>{label}</Link>)}<div className="mt-2">{pill}</div></nav>}
+  {menu&&<nav className="lg:hidden border-t border-[#ead9bd] bg-[#fffaf2] px-6 py-4 flex flex-col gap-3 text-[#5a3d24]">{nav.map(([href,label])=><Link key={href} href={href} onClick={()=>setMenu(false)}>{label}</Link>)}<a href="https://wa.me/212766981972" target="_blank" rel="noreferrer" dir="ltr" className="font-bold text-[#7a5a1e]">☎ 0766981972</a><div className="mt-2">{pill}</div></nav>}
  </header>
  {open&&<div className="fixed inset-0 z-50 bg-[#2a180c]/50 backdrop-blur-sm p-4" onClick={()=>setOpen(false)}>
    <div className="max-w-2xl mx-auto mt-14 bg-[#fffaf2] rounded-3xl shadow-2xl p-6" onClick={e=>e.stopPropagation()}>
