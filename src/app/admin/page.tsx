@@ -1,7 +1,7 @@
 
 "use client"; import {useEffect,useState} from "react"; import {getSupabase,supabaseConfigured} from "@/lib/supabase"; import {seedProducts} from "@/lib/seed"; import {fmt} from "@/lib/types";
 export default function Admin(){ const sb=getSupabase(); const [user,setUser]=useState<any>(null); const [tab,setTab]=useState("produits");
-const [products,setProducts]=useState<any[]>([]); const [gate,setGate]=useState<"loading"|"login"|"denied"|"admin">("loading"); const [orders,setOrders]=useState<any[]>([]); const [msg,setMsg]=useState(""); const [diag,setDiag]=useState("");
+const [products,setProducts]=useState<any[]>([]); const [gate,setGate]=useState<"loading"|"login"|"denied"|"admin">("loading"); const [orders,setOrders]=useState<any[]>([]); const [msg,setMsg]=useState(""); const [diag,setDiag]=useState(""); const [imageFile,setImageFile]=useState<File|null>(null); const [imagePreview,setImagePreview]=useState(""); const [uploading,setUploading]=useState(false);
 async function load(){ if(!sb) return; const {data:p}=await sb.from("products").select("*").order("created_at"); if(p) setProducts(p);
 const {data:o}=await sb.from("orders").select("*,order_items(*)").order("created_at",{ascending:false}); if(o) setOrders(o); }
 async function checkAdmin(u:any){ if(!sb||!u){setGate("login");return;} setUser(u);
@@ -13,11 +13,24 @@ useEffect(()=>{ if(!sb){setGate("login");return;} sb.auth.getUser().then(({data}
 async function login(e:React.FormEvent<HTMLFormElement>){ e.preventDefault(); if(!sb) return; const fd=new FormData(e.currentTarget);
 const {data,error}=await sb.auth.signInWithPassword({email:String(fd.get("email")),password:String(fd.get("password"))});
 if(error) setMsg(error.message); else checkAdmin(data.user); }
-async function saveProduct(e:React.FormEvent<HTMLFormElement>){ e.preventDefault(); if(!sb||gate!=="admin") return; const fd=new FormData(e.currentTarget);
-const row={slug:String(fd.get("slug")),name:String(fd.get("name")),category:String(fd.get("category")),description:String(fd.get("description")),price:Number(fd.get("price")),compare_at_price:fd.get("cmp")?Number(fd.get("cmp")):null,stock:Number(fd.get("stock")),badge:String(fd.get("badge"))||null,image_url:String(fd.get("image"))||null,featured:true};
+function chooseImage(e:React.ChangeEvent<HTMLInputElement>){ const f=e.target.files?.[0]||null; setImageFile(f); setImagePreview(f?URL.createObjectURL(f):""); }
+async function saveProduct(e:React.FormEvent<HTMLFormElement>){ e.preventDefault(); if(!sb||gate!=="admin"||uploading) return; const form=e.currentTarget; const fd=new FormData(form);
+let imageUrl=String(fd.get("image")||"").trim()||null;
+if(imageFile){ if(!imageFile.type.startsWith("image/")){setMsg("Choisis un fichier image (JPG, PNG, WebP…).");return;}
+if(imageFile.size>5*1024*1024){setMsg("Image trop lourde : 5 Mo maximum.");return;}
+setUploading(true); setMsg("Envoi de l'image…");
+const ext=(imageFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+const slug=String(fd.get("slug")||"produit").toLowerCase().replace(/[^a-z0-9-]/g,"-");
+const path=`${slug}-${Date.now()}.${ext}`;
+const {error:upErr}=await sb.storage.from("product-images").upload(path,imageFile,{cacheControl:"31536000",upsert:false,contentType:imageFile.type});
+if(upErr){setUploading(false);setMsg(`Image non envoyée : ${upErr.message}. Vérifie que le bucket product-images et ses policies SQL sont créés.`);return;}
+imageUrl=sb.storage.from("product-images").getPublicUrl(path).data.publicUrl; }
+const row={slug:String(fd.get("slug")),name:String(fd.get("name")),category:String(fd.get("category")),description:String(fd.get("description")),price:Number(fd.get("price")),compare_at_price:fd.get("cmp")?Number(fd.get("cmp")):null,stock:Number(fd.get("stock")),badge:String(fd.get("badge"))||null,image_url:imageUrl,featured:true};
 const id=String(fd.get("id")||""); const {error}=id?await sb.from("products").update(row).eq("id",id):await sb.from("products").insert(row);
-setMsg(error?error.message:"Produit enregistré."); (e.target as HTMLFormElement).reset(); load(); }
-function edit(p:any){ const f=document.getElementById("product-form") as HTMLFormElement|null; if(!f) return; const set=(n:string,v:any)=>{const el=f.elements.namedItem(n) as HTMLInputElement|null; if(el) el.value=v??"";}; set("id",p.id); set("name",p.name); set("slug",p.slug); set("category",p.category); set("price",p.price); set("cmp",p.compare_at_price); set("stock",p.stock); set("badge",p.badge); set("image",p.image_url); set("description",p.description); f.scrollIntoView({behavior:"smooth"}); setMsg("Modifie les champs puis clique Enregistrer."); }
+setUploading(false);
+if(error){setMsg(error.message);return;}
+setMsg(imageFile?"Produit enregistré avec son image.":"Produit enregistré."); form.reset(); setImageFile(null); setImagePreview(""); load(); }
+function edit(p:any){ const f=document.getElementById("product-form") as HTMLFormElement|null; if(!f) return; const set=(n:string,v:any)=>{const el=f.elements.namedItem(n) as HTMLInputElement|null; if(el) el.value=v??"";}; set("id",p.id); set("name",p.name); set("slug",p.slug); set("category",p.category); set("price",p.price); set("cmp",p.compare_at_price); set("stock",p.stock); set("badge",p.badge); set("image",p.image_url); set("description",p.description); setImageFile(null); setImagePreview(p.image_url||""); f.scrollIntoView({behavior:"smooth"}); setMsg("Modifie les champs puis clique Enregistrer."); }
 async function del(id:string){ if(!sb||gate!=="admin"||!confirm("Supprimer ce produit ?")) return; await sb.from("products").delete().eq("id",id); load(); }
 async function setStatus(id:string,status:string){ if(!sb||gate!=="admin") return; await sb.from("orders").update({status}).eq("id",id); load(); }
 if(!supabaseConfigured) return <div className="max-w-3xl mx-auto px-4 py-16"><h1 className="text-3xl font-serif">Admin BELORA — mode démo</h1>
@@ -42,9 +55,11 @@ return <div className="max-w-7xl mx-auto px-4 py-10"><div className="flex flex-w
 <input type="number" step="0.01" name="cmp" placeholder="Ancien prix (optionnel)" className="border rounded-xl px-3 py-2.5"/>
 <input required type="number" name="stock" placeholder="Stock" className="border rounded-xl px-3 py-2.5"/>
 <input name="badge" placeholder="Badge (Nouveau…)" className="border rounded-xl px-3 py-2.5"/>
-<input name="image" placeholder="URL image (optionnel)" className="border rounded-xl px-3 py-2.5 sm:col-span-2"/>
+<label className="border border-dashed border-[#b8862b] rounded-xl px-3 py-2.5 sm:col-span-2 flex items-center gap-3 cursor-pointer bg-[#fffaf0]"><span className="font-semibold text-[#8a6420]">📷 Choisir une image du produit</span><span className="text-xs text-[#7a6248]">{imageFile?imageFile.name:"JPG, PNG ou WebP — 5 Mo max"}</span><input type="file" accept="image/*" onChange={chooseImage} className="hidden"/></label>
+{imagePreview&&<div className="sm:col-span-3 flex items-center gap-3"><img src={imagePreview} alt="Aperçu du produit" className="w-24 h-24 object-cover rounded-2xl border"/><p className="text-sm text-[#7a6248]">Aperçu — l'image sera envoyée dans Supabase Storage quand tu cliques Enregistrer.</p></div>}
+<input name="image" placeholder="Ou URL image (optionnel)" className="border rounded-xl px-3 py-2.5 sm:col-span-3"/>
 <textarea name="description" placeholder="Description" className="border rounded-xl px-3 py-2.5 sm:col-span-3"/>
-<button className="bg-[#b8862b] text-white py-3 rounded-full font-bold sm:col-span-3">Enregistrer le produit</button></form>
+<button disabled={uploading} className="bg-[#b8862b] disabled:opacity-60 text-white py-3 rounded-full font-bold sm:col-span-3">{uploading?"Envoi de l'image…":"Enregistrer le produit"}</button></form>
 <div className="mt-6 space-y-2">{products.map(p=><div key={p.id} className="bg-white border rounded-xl px-4 py-3 flex flex-wrap justify-between gap-2 text-sm"><span><b>{p.name}</b> — {p.category}</span><span>{fmt(p.price)} • stock {p.stock}</span>
 <button onClick={()=>edit(p)} className="text-[#b8862b] underline">Modifier</button><button onClick={()=>del(p.id)} className="text-red-800 underline">Supprimer</button></div>)}</div></>
 :<div className="mt-6 space-y-3">{orders.length===0&&<p className="text-[#7a6248]">Aucune commande pour le moment.</p>}
