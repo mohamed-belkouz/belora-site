@@ -4,7 +4,7 @@ import {useCart} from "./CartContext"; import {Lotus} from "./Header"; import {u
 const grads=["from-[#f3e2b8] to-[#e6c887]","from-[#f7e3d3] to-[#eec9a8]","from-[#f9e8e8] to-[#efc4c4]","from-[#efe6d0] to-[#dcc79a]","from-[#fdf3e0] to-[#f0d9a8]","from-[#f3e8d8] to-[#dfc49c]"];
 export default function ProductCard({p,i=0}:{p:Product;i?:number}){
  const {add}=useCart(); const {toggle,has}=useWishlist(); const {t}=useI18n(); const out=p.stock<=0; const fav=has(p.id);
- return <article className="bg-white rounded-3xl border border-[#e8dcc4] overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition group">
+ return <article className="belora-card bg-white rounded-3xl border border-[#e8dcc4] overflow-hidden shadow-sm group" onMouseMove={(e)=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--gx",`${(e.clientX-r.left)/r.width*100}%`);e.currentTarget.style.setProperty("--gy",`${(e.clientY-r.top)/r.height*100}%`);}}><div className="belora-card-light"/>
   <div className={`relative h-56 bg-gradient-to-br ${grads[i%grads.length]} grid place-items-center overflow-hidden`}>
    <Link href={`/produit/${p.slug}`} className="absolute inset-0 grid place-items-center" aria-label={p.name}>
      {productImage(p)?<img src={productImage(p)!} alt={p.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"/>:<Lotus className="w-24 h-24 opacity-70 group-hover:scale-110 transition duration-500"/>}

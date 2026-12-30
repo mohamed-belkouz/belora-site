@@ -16,9 +16,9 @@ export default function HomeSections({featured}:{featured:Product[]}){
     </div>
     <p className="mt-7 text-sm text-[#7a5a1e]">{t.from} <b>59,00 MAD</b> • {t.cod}</p>
    </div>
-   <div className="relative mx-auto w-full max-w-[480px]">
+   <div className="belora-hero relative mx-auto w-full max-w-[480px]" onMouseMove={(e)=>{const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;e.currentTarget.style.setProperty("--gx",`${x*100}%`);e.currentTarget.style.setProperty("--gy",`${y*100}%`);e.currentTarget.style.setProperty("--ry",`${(x-.5)*5}deg`);e.currentTarget.style.setProperty("--rx",`${(.5-y)*5}deg`);}} onMouseLeave={(e)=>{e.currentTarget.style.setProperty("--rx","0deg");e.currentTarget.style.setProperty("--ry","0deg");}}>
      <div className="absolute -inset-3 rounded-[2.2rem] bg-white/50 border border-[#e8dcc4]"/>
-     <div className="relative rounded-[2rem] overflow-hidden shadow-2xl shadow-[#b8862b]/25 aspect-[520/620]"><img src="/images/hero.jpg" alt="BELORA — cosmétiques naturels du Maroc" className="absolute inset-0 w-full h-full object-cover"/></div>
+     <div className="belora-hero-frame relative rounded-[2rem] overflow-hidden aspect-[520/620]"><img src="/images/hero.jpg" alt="BELORA — cosmétiques naturels du Maroc" className="belora-hero-img absolute inset-0 w-full h-full object-cover"/><div className="belora-hero-light"/><div className="belora-hero-shine"/></div>
    </div>
   </div>
  </section>
