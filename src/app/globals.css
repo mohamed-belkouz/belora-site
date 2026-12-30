@@ -1,2 +1,8 @@
 @import "tailwindcss";
-body{background:#fffaf2;color:#3b2416;font-family:Georgia,serif} button{cursor:pointer}
+body{background:#fffaf2;color:#3b2416;font-family:Georgia,'Times New Roman',serif}
+button{cursor:pointer}
+::selection{background:#d4af37;color:#3b2416}
+@keyframes belora-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.belora-marquee{animation:belora-marquee 36s linear infinite}
+.belora-marquee:hover{animation-play-state:paused}
+html{scroll-behavior:smooth}

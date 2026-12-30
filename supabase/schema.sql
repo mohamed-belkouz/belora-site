@@ -55,3 +55,11 @@ create policy "client voit son profil" on public.profiles for select to authenti
 create policy "client modifie son profil" on public.profiles for update to authenticated using (id=auth.uid()) with check (id=auth.uid() and role='customer');
 -- Après avoir créé TON compte admin (Authentication → Users), passe-le admin une fois :
 --   update public.profiles set role='admin' where email='TON-EMAIL';
+
+-- ===== Newsletter (footer) =====
+create table if not exists public.newsletter(id uuid primary key default gen_random_uuid(),email text unique not null,created_at timestamptz default now());
+alter table public.newsletter enable row level security;
+drop policy if exists "newsletter inscription" on public.newsletter;
+create policy "newsletter inscription" on public.newsletter for insert to anon, authenticated with check (true);
+drop policy if exists "admin newsletter" on public.newsletter;
+create policy "admin newsletter" on public.newsletter for select to authenticated using (public.is_admin());

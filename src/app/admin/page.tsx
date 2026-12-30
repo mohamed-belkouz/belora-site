@@ -12,6 +12,7 @@ async function saveProduct(e:React.FormEvent<HTMLFormElement>){ e.preventDefault
 const row={slug:String(fd.get("slug")),name:String(fd.get("name")),category:String(fd.get("category")),description:String(fd.get("description")),price:Number(fd.get("price")),compare_at_price:fd.get("cmp")?Number(fd.get("cmp")):null,stock:Number(fd.get("stock")),badge:String(fd.get("badge"))||null,image_url:String(fd.get("image"))||null,featured:true};
 const id=String(fd.get("id")||""); const {error}=id?await sb.from("products").update(row).eq("id",id):await sb.from("products").insert(row);
 setMsg(error?error.message:"Produit enregistré."); (e.target as HTMLFormElement).reset(); load(); }
+function edit(p:any){ const f=document.getElementById("product-form") as HTMLFormElement|null; if(!f) return; const set=(n:string,v:any)=>{const el=f.elements.namedItem(n) as HTMLInputElement|null; if(el) el.value=v??"";}; set("id",p.id); set("name",p.name); set("slug",p.slug); set("category",p.category); set("price",p.price); set("cmp",p.compare_at_price); set("stock",p.stock); set("badge",p.badge); set("image",p.image_url); set("description",p.description); f.scrollIntoView({behavior:"smooth"}); setMsg("Modifie les champs puis clique Enregistrer."); }
 async function del(id:string){ if(!sb||!confirm("Supprimer ce produit ?")) return; await sb.from("products").delete().eq("id",id); load(); }
 async function setStatus(id:string,status:string){ if(!sb) return; await sb.from("orders").update({status}).eq("id",id); load(); }
 if(!supabaseConfigured) return <div className="max-w-3xl mx-auto px-4 py-16"><h1 className="text-3xl font-serif">Admin BELORA — mode démo</h1>
@@ -27,7 +28,7 @@ return <div className="max-w-7xl mx-auto px-4 py-10"><div className="flex flex-w
 <div className="flex gap-2">{["produits","commandes"].map(t=><button key={t} onClick={()=>setTab(t)} className={`px-4 py-2 rounded-full capitalize ${tab===t?"bg-[#3b2416] text-[#f5e6c8]":"bg-white border"}`}>{t} {t==="commandes"?`(${orders.length})`:`(${products.length})`}</button>)}
 <button onClick={async()=>{await sb?.auth.signOut();setUser(null);}} className="px-4 py-2 rounded-full bg-white border">Déconnexion</button></div></div>
 {msg&&<p className="mt-4 text-sm bg-[#f7ead0] rounded-xl p-3">{msg}</p>}
-{tab==="produits"?<><form onSubmit={saveProduct} className="bg-white border border-[#e8dcc4] rounded-3xl p-6 mt-6 grid sm:grid-cols-3 gap-3">
+{tab==="produits"?<><form id="product-form" onSubmit={saveProduct} className="bg-white border border-[#e8dcc4] rounded-3xl p-6 mt-6 grid sm:grid-cols-3 gap-3">
 <input type="hidden" name="id"/><input required name="name" placeholder="Nom du produit" className="border rounded-xl px-3 py-2.5"/>
 <input required name="slug" placeholder="slug-url" className="border rounded-xl px-3 py-2.5"/><input required name="category" placeholder="Catégorie" className="border rounded-xl px-3 py-2.5"/>
 <input required type="number" step="0.01" name="price" placeholder="Prix MAD" className="border rounded-xl px-3 py-2.5"/>
@@ -36,9 +37,9 @@ return <div className="max-w-7xl mx-auto px-4 py-10"><div className="flex flex-w
 <input name="badge" placeholder="Badge (Nouveau…)" className="border rounded-xl px-3 py-2.5"/>
 <input name="image" placeholder="URL image (optionnel)" className="border rounded-xl px-3 py-2.5 sm:col-span-2"/>
 <textarea name="description" placeholder="Description" className="border rounded-xl px-3 py-2.5 sm:col-span-3"/>
-<button className="bg-[#b8862b] text-white py-3 rounded-full font-bold sm:col-span-3">Ajouter le produit</button></form>
+<button className="bg-[#b8862b] text-white py-3 rounded-full font-bold sm:col-span-3">Enregistrer le produit</button></form>
 <div className="mt-6 space-y-2">{products.map(p=><div key={p.id} className="bg-white border rounded-xl px-4 py-3 flex flex-wrap justify-between gap-2 text-sm"><span><b>{p.name}</b> — {p.category}</span><span>{fmt(p.price)} • stock {p.stock}</span>
-<button onClick={()=>del(p.id)} className="text-red-800 underline">Supprimer</button></div>)}</div></>
+<button onClick={()=>edit(p)} className="text-[#b8862b] underline">Modifier</button><button onClick={()=>del(p.id)} className="text-red-800 underline">Supprimer</button></div>)}</div></>
 :<div className="mt-6 space-y-3">{orders.length===0&&<p className="text-[#7a6248]">Aucune commande pour le moment.</p>}
 {orders.map(o=><div key={o.id} className="bg-white border border-[#e8dcc4] rounded-2xl p-4 text-sm"><div className="flex flex-wrap justify-between gap-2"><b>{o.customer_name}</b><span>{o.phone} • {o.city}</span><b>{fmt(Number(o.total))}</b></div>
 <p className="text-[#7a6248] mt-1">{o.address} — {new Date(o.created_at).toLocaleString("fr-FR")}</p>
