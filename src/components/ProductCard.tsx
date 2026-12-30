@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link"; import type {Product} from "@/lib/types"; import {fmt} from "@/lib/types";
+import Link from "next/link"; import type {Product} from "@/lib/types"; import {fmt,productImage} from "@/lib/types";
 import {useCart} from "./CartContext"; import {Lotus} from "./Header"; import {useWishlist} from "./WishlistContext"; import {useI18n} from "./I18nContext";
 const grads=["from-[#f3e2b8] to-[#e6c887]","from-[#f7e3d3] to-[#eec9a8]","from-[#f9e8e8] to-[#efc4c4]","from-[#efe6d0] to-[#dcc79a]","from-[#fdf3e0] to-[#f0d9a8]","from-[#f3e8d8] to-[#dfc49c]"];
 export default function ProductCard({p,i=0}:{p:Product;i?:number}){
@@ -7,7 +7,7 @@ export default function ProductCard({p,i=0}:{p:Product;i?:number}){
  return <article className="bg-white rounded-3xl border border-[#e8dcc4] overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition group">
   <div className={`relative h-56 bg-gradient-to-br ${grads[i%grads.length]} grid place-items-center overflow-hidden`}>
    <Link href={`/produit/${p.slug}`} className="absolute inset-0 grid place-items-center" aria-label={p.name}>
-     {p.image_url?<img src={p.image_url} alt={p.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"/>:<Lotus className="w-24 h-24 opacity-70 group-hover:scale-110 transition duration-500"/>}
+     {productImage(p)?<img src={productImage(p)!} alt={p.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"/>:<Lotus className="w-24 h-24 opacity-70 group-hover:scale-110 transition duration-500"/>}
    </Link>
    {(p.badge||out)&&<span className={`absolute top-3 left-3 text-xs font-semibold px-3 py-1 rounded-full ${out?"bg-[#3b2416] text-white":"bg-[#b8862b] text-white"}`}>{out?t.outBadge:p.badge}</span>}
    <button onClick={()=>toggle(p.id)} aria-label={t.wishlist} aria-pressed={fav} className={`absolute top-3 right-3 w-9 h-9 rounded-full grid place-items-center shadow-sm transition ${fav?"bg-[#b8862b] text-white":"bg-white/90 text-[#7a5a1e] hover:bg-white"}`}>
