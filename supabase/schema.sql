@@ -63,3 +63,10 @@ drop policy if exists "newsletter inscription" on public.newsletter;
 create policy "newsletter inscription" on public.newsletter for insert to anon, authenticated with check (true);
 drop policy if exists "admin newsletter" on public.newsletter;
 create policy "admin newsletter" on public.newsletter for select to authenticated using (public.is_admin());
+
+-- Droits Data API (tables créées en SQL : les policies RLS ne suffisent pas sans GRANT)
+grant select on public.products, public.categories to anon, authenticated;
+grant select, insert, update, delete on public.products, public.categories, public.orders, public.order_items, public.profiles to authenticated;
+grant insert on public.newsletter to anon, authenticated;
+grant select on public.newsletter to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
