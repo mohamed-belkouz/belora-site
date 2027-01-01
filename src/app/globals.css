@@ -100,3 +100,9 @@ html{scroll-behavior:smooth}
  .sb-brandline,.sb-counter{top:88px}
 }
 @media (prefers-reduced-motion:reduce){.sb-hint-line{animation:none}.sb-swap{animation:none}}
+
+/* ScrollBuild autoplay (confirmation commande) */
+.sb-auto .sb-space{height:auto}
+.sb-auto .sb-stage{position:relative;height:min(78vh,720px);min-height:520px;border-radius:28px;overflow:hidden}
+.sb-auto .sb-hint,.sb-auto .sb-rail{display:none}
+@media(max-width:640px){.sb-auto .sb-stage{height:620px;min-height:620px}}
