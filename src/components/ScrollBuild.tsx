@@ -41,7 +41,7 @@ const ease=(t:number)=>t*t*(3-2*t);
 const easeOut=(t:number)=>1-Math.pow(1-t,3);
 const easeBack=(t:number)=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
 
-export default function ScrollBuild(){
+export default function ScrollBuild({autoplay=false}:{autoplay?:boolean}={}){
  const {lang}=useI18n();
  const steps=STEPS[lang], ui=UI[lang];
  const rootRef=useRef<HTMLDivElement>(null);
@@ -118,6 +118,12 @@ export default function ScrollBuild(){
   const isReduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   setReduced(isReduced);
   if(isReduced){ render(1); return; }
+  if(autoplay){
+   let raf=0; const start=performance.now(), dur=6500;
+   const tick=(now:number)=>{ const p=clamp((now-start)/dur); render(p); if(p<1) raf=requestAnimationFrame(tick); };
+   render(0); raf=requestAnimationFrame(tick);
+   return ()=>cancelAnimationFrame(raf);
+  }
   let ticking=false;
   const onScroll=()=>{
    if(ticking) return; ticking=true;
@@ -133,7 +139,7 @@ export default function ScrollBuild(){
   window.addEventListener("resize",onScroll);
   onScroll();
   return ()=>{window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",onScroll);};
- },[]);
+ },[autoplay]);
 
  const goTo=(at:number)=>{
   const space=rootRef.current?.querySelector<HTMLElement>(".sb-space"); if(!space) return;
@@ -143,7 +149,7 @@ export default function ScrollBuild(){
  };
 
  return (
- <div ref={rootRef} className={`sb-root${reduced?" sb-reduced":""}`} dir="ltr">
+ <div ref={rootRef} className={`sb-root${reduced?" sb-reduced":""}${autoplay?" sb-auto":""}`} dir="ltr">
   <div className="sb-space">
    <section className="sb-stage" data-phase="light" aria-label="Assemblage du produit BELORA au défilement">
     <div className="sb-bg sb-bg-blank"/><div className="sb-bg sb-bg-warm"/><div className="sb-bg sb-bg-dark"/>
@@ -262,7 +268,7 @@ export default function ScrollBuild(){
     <div className="sb-bar"/>
    </section>
   </div>
-  <section className="sb-finale">
+  {!autoplay&&<section className="sb-finale">
    <svg className="sb-lotus-mark" viewBox="0 0 120 84" aria-hidden="true">
     <g fill="none" stroke="#e6c97c" strokeWidth="2.4" strokeLinejoin="round">
      <path d="M60 8 C46 30 46 50 60 68 C74 50 74 30 60 8 Z"/>
@@ -278,7 +284,7 @@ export default function ScrollBuild(){
      <div key={i}><em>0{i+1}</em><b>{b}</b><span>{s}</span></div>))}
    </div>
    <button className="sb-replay" type="button" onClick={()=>goTo(0)}>{ui.replay}</button>
-  </section>
+  </section>}
  </div>
  );
 }

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link"; import ProductCard from "./ProductCard"; import ScrollBuild from "./ScrollBuild"; import {useI18n} from "./I18nContext"; import type {Product} from "@/lib/types";
+import Link from "next/link"; import ProductCard from "./ProductCard"; import {useI18n} from "./I18nContext"; import type {Product} from "@/lib/types";
 
 export default function HomeSections({featured}:{featured:Product[]}){
  const {t}=useI18n();
@@ -30,7 +30,6 @@ export default function HomeSections({featured}:{featured:Product[]}){
    </div>
   </div>
  </section>
- <ScrollBuild/>
  <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
   {t.trust.map(([title,d])=><div key={title} className="bg-white border border-[#e8dcc4] rounded-2xl p-5"><h3 className="font-serif text-lg text-[#3b2416]">{title}</h3><p className="text-sm text-[#7a6248] mt-1">{d}</p></div>)}
  </section>
